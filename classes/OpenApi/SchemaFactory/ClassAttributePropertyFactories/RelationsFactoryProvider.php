@@ -108,7 +108,7 @@ class RelationsFactoryProvider extends ContentClassAttributePropertyFactory
                 $dataSource = $this->getDataSource();
                 foreach ($dataSource as $remote => $name) {
                     $schema['examples'][\eZCharTransform::instance()->transformByGroup($name, 'urlalias')] = [
-                        'value' => RelationsSchemaFactory::getResourceEndpointPath($this->attribute->attribute('id')) . $remote . '#' . \eZCharTransform::instance()->transformByGroup($name, 'urlalias')
+                        'value' => RelationsSchemaFactory::getResourceEndpointPath($this->attribute->attribute('id')) . rawurlencode($remote) . '#' . \eZCharTransform::instance()->transformByGroup($name, 'urlalias')
                     ];
                 }
             }
@@ -161,7 +161,7 @@ class RelationsFactoryProvider extends ContentClassAttributePropertyFactory
                 $attributeContent = $attribute->content();
                 foreach ($attributeContent['relation_list'] as $relation) {
                     $remoteId = $this->getRemoteIdByObjectId($relation['contentobject_id']);
-                    $uri = RelationsSchemaFactory::getResourceEndpointPath($this->attribute->attribute('id')) . $remoteId;
+                    $uri = RelationsSchemaFactory::getResourceEndpointPath($this->attribute->attribute('id')) . rawurlencode($remoteId);
                     if (isset($nameList[$relation['contentobject_id']])) {
                         $uri .= '#' . \eZCharTransform::instance()->transformByGroup($nameList[$relation['contentobject_id']], 'urlalias');
                     }
@@ -187,7 +187,7 @@ class RelationsFactoryProvider extends ContentClassAttributePropertyFactory
                     throw new InvalidPayloadException($this->providePropertyIdentifier(), 'Missing url value');
                 }
                 if (strpos($payloadItem['uri'], RelationsSchemaFactory::getResourceEndpointPath($this->attribute->attribute('id'))) !== false) {
-                    $remoteId = basename(parse_url($payloadItem['uri'], PHP_URL_PATH));
+                    $remoteId = rawurldecode(basename(parse_url($payloadItem['uri'], PHP_URL_PATH)));
                     try {
                         $data[] = [
                             'id' => $this->getObjectIdByRemoteId($remoteId),
