@@ -65,17 +65,22 @@ trait ContentRepositoryTrait
             if ($language) {
                 $query[] = 'raw[meta_language_code_ms] in [' . $language . ']';
             }
-            $query[] = 'raw[meta_remote_id_ms] = \'' . $requestId . '\'';
+            // il remote_id puo' contenere spazi, apici, virgolette: non va mai concatenato nella query Solr.
+            // Lo si risolve in id numerico (query SQL escapata da eZ) e si filtra solo per quell'id.
+            $object = \eZContentObject::fetchByRemoteID((string)$requestId);
+            $errorMessage = $requestId;
+            if ($language){
+                $errorMessage .= " in $language";
+            }
+            if (!$object instanceof \eZContentObject){
+                throw new NotFoundException($errorMessage);
+            }
+            $query[] = 'id = ' . (int)$object->attribute('id');
             $query[] = 'limit 1';
             $query[] = 'offset 0';
             $query = implode(' and ', $query);
 
             $searchResult = $search->search($query);
-
-            $errorMessage = $requestId;
-            if ($language){
-                $errorMessage .= " in $language";
-            }
 
             if ($searchResult->totalCount > 0){
                 return $searchResult->searchHits[0];

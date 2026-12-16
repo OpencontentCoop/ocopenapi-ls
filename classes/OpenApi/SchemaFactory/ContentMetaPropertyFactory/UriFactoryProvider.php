@@ -44,7 +44,7 @@ class UriFactoryProvider extends ContentMetaPropertyFactory
         $pathArray = explode('/', $content->metadata->assignedNodes[0]['path_string']);
         $parentNode = $content->metadata->parentNodes[0];
         $resourcePath = $this->getResourceEndpointPathForClassIdentifier($content->metadata->classIdentifier, $parentNode, $pathArray);
-        return $resourcePath ? $resourcePath . $content->metadata->remoteId
+        return $resourcePath ? $resourcePath . rawurlencode($content->metadata->remoteId)
             . '#' . \eZCharTransform::instance()->transformByGroup($content->metadata->name[$locale], 'urlalias') : null;
     }
 
